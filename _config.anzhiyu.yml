@@ -1207,13 +1207,13 @@ LA:
 # Umami 统计配置（关于页面访问统计卡片）
 # 文档: https://umami.is/docs/api
 umami:
-  enable: false
+  enable: true
   # Umami API 地址，如 https://analytics.example.com
-  apiHost:
+  apiHost: https://umami.houyi.us.ci
   # 网站 ID
-  websiteId:
+  websiteId: 20c727c3-43c5-4fe8-9d93-e4c4afba98e0
   # API Token（在 Umami 后台 Settings -> API Keys 中生成）
-  token:
+  token: L9ddWGA9OcuOaBVY
 
 # 标签卖萌
 diytitle:
