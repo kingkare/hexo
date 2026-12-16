@@ -1,15 +1,16 @@
 ---
-title: PopVPN 通用订阅链接：Cloudflare Workers 网页部署教程
-date: 2026-12-17 03:06:38
-tags:
-  - Cloudflare
-  - Workers
-  - PopVPN
-  - Clash
+abbrlink: ''
 categories:
-  - 教程
+- 教程
+date: '2026-12-17T03:06:38+08:00'
+tags:
+- Cloudflare
+- Workers
+- PopVPN
+- Clash
+title: PopVPN 通用订阅链接：Cloudflare Workers 网页部署教程
+updated: '2026-12-17T03:29:52.922+08:00'
 ---
-
 全程在 Cloudflare 网页后台操作，不用装 wrangler，不用命令行。部署完成后，你会得到一个可以填进 Clash / mihomo、v2ray、sing-box 客户端的通用订阅链接，节点每 6 小时自动更新。
 
 <!-- more -->
@@ -23,8 +24,9 @@ Cron 定时任务每 6 小时自动登录 PopVPN 拉取节点，并把结果存�
 ## 准备工作
 
 - 一个 Cloudflare 账号
-- 一个 PopVPN 账号（邮箱或账号号 + 密码）
-- `worker.js` 脚本文件
+- 一个 PopVPN 账号（邮箱或账号 + 密码）
+- `worker.js` 脚本文件 [密码：ao2o](https://kingkare.lanzouu.com/itAqK4jzgxzi)
+- popVPN支持地区：[密码:1ysb](https://kingkare.lanzouu.com/i29jq4jzh0sj)
 - Clash / mihomo 等客户端（验证订阅用）
 
 ## 第 0 步：生成两个随机值并记下来
@@ -74,7 +76,7 @@ popvpn-sub-kv
 popvpn-sub
 ```
 
-   名称会成为网址的一部分，形式为 `popvpn-sub.你的子域.workers.dev`。如果是第一次使用 Workers，系统可能会让你先设置一个 workers.dev 子域，设置好后记下来，后面拼订阅链接要用。
+名称会成为网址的一部分，形式为 `popvpn-sub.你的子域.workers.dev`。如果是第一次使用 Workers，系统可能会让你先设置一个 workers.dev 子域，设置好后记下来，后面拼订阅链接要用。
 
 5. 点击「部署」，先把 Hello World 部署出来。
 6. 进入这个 Worker，点击「编辑代码」。
@@ -105,13 +107,14 @@ KV 命名空间：popvpn-sub-kv（下拉选择第 1 步创建的那个）
 
 打开 Worker →「设置」选项卡 → 左侧「变量和机密」→ 点击「+ 添加」，逐个添加下面 5 个变量。
 
-| 名称 | 值 |
-|---|---|
-| `POPVPN_EMAIL` | 你的 PopVPN 邮箱（或账号号） |
-| `POPVPN_PASSWORD` | 你的 PopVPN 密码 |
-| `POPVPN_DEVICE_ID` | 第 0 步生成的 32 位十六进制 |
-| `SUB_TOKEN` | 第 0 步生成的订阅令牌 |
-| `PLATFORM` | `windows` |
+
+| 名称               | 值                           |
+| ------------------ | ---------------------------- |
+| `POPVPN_EMAIL`     | 你的 PopVPN 邮箱（或账号号） |
+| `POPVPN_PASSWORD`  | 你的 PopVPN 密码             |
+| `POPVPN_DEVICE_ID` | 第 0 步生成的 32 位十六进制  |
+| `SUB_TOKEN`        | 第 0 步生成的订阅令牌        |
+| `PLATFORM`         | `windows`                    |
 
 变量类型有两种，按自己的习惯选：
 
@@ -122,10 +125,11 @@ KV 命名空间：popvpn-sub-kv（下拉选择第 1 步创建的那个）
 
 还有两个可选变量，不加也可以：
 
-| 名称 | 示例值 | 说明 |
-|---|---|---|
-| `LOCATIONS` | `JP,HK,SG,DE` | 只拉取这几个地区；不填则使用默认 15 个地区 |
-| `NO_FALLBACKS` | `1` | 不要备用协议节点；不填表示带备用节点 |
+
+| 名称           | 示例值        | 说明                                       |
+| -------------- | ------------- | ------------------------------------------ |
+| `LOCATIONS`    | `JP,HK,SG,DE` | 只拉取这几个地区；不填则使用默认 15 个地区 |
+| `NO_FALLBACKS` | `1`           | 不要备用协议节点；不填表示带备用节点       |
 
 全部添加完后，点击页面底部的「部署」。不点击部署，新填的值不会生效。
 
@@ -248,17 +252,18 @@ https://popvpn-sub.<你的子域>.workers.dev/sub/<SUB_TOKEN>?format=singbox
 
 ## 排查对照表
 
-| 现象 | 原因 | 处理方法 |
-|---|---|---|
-| 打开订阅链接返回 404 | 链接里的 `SUB_TOKEN` 与后台填写的不一致，或路径少了 `/sub/` | 对照第 4 步检查令牌和完整路径 |
-| refresh 页面转圈超过 3 分钟 | 地区多或接口限流重试，刷新还没跑完 | 先不要关页面，再等一会儿；若浏览器超时报错，去 KV 页面看有没有 `cache` 键，有就直接打开订阅链接验证，没有就看 Worker 的「日志」选项卡 |
-| `refresh failed: login failed` | PopVPN 邮箱或密码不对 | 回第 4 步核对 `POPVPN_EMAIL` 和 `POPVPN_PASSWORD`，改完记得点击「部署」 |
-| `refresh failed` 里提到 KV、undefined 或 get | KV 绑定没做对 | 检查第 3 步，绑定变量名称必须是 `POPVPN_KV`，且指向正确的 KV 命名空间 |
-| 订阅链接返回 503，提示 nodes not ready | 缓存还没生成，或首次刷新失败 | 打开一次 `?refresh=1` 链接并等它跑完，看它显示的具体报错 |
-| 节点数量很少 | `LOCATIONS` 写了不存在的地区代码，或填了多个 Premium 地区但账号是免费的 | 修正地区代码，或删掉 `LOCATIONS` 变量恢复默认 15 个地区，部署后手动刷新一次 |
-| Cron 没有自动刷新 | Cron 表达式填错，或触发器没保存 | 检查第 5 步表达式是否为 `0 */6 * * *`，并查看 Worker 日志里有没有定时执行记录 |
-| Clash 里很多节点显示 Timeout / Error | 批量测速同时测几十个节点，部分地区或协议（尤其带 `-fb` 的备用节点）本身不稳定，或测速请求被限流 | 只要一部分节点有延迟数值、`PopVPN-Auto` 能选出节点，就说明部署和订阅是通的。优先用 `PopVPN-Auto`，以实际打开网页为准，不要只看测速；测速前关掉其他 VPN 或代理，避免二次代理。想让列表干净些，可以加 `NO_FALLBACKS=1` 去掉备用节点，或把 `LOCATIONS` 缩减到附近稳定的地区，改完手动刷新一次并在客户端更新订阅 |
-| 改了变量但没生效 | 添加或修改变量后没有点击「部署」 | 回到「变量和机密」页面点击底部「部署」；改了 `LOCATIONS` 还需要再手动刷新一次 |
+
+| 现象                                         | 原因                                                                                           | 处理方法                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 打开订阅链接返回 404                         | 链接里的`SUB_TOKEN` 与后台填写的不一致，或路径少了 `/sub/`                                     | 对照第 4 步检查令牌和完整路径                                                                                                                                                                                                                                                                                |
+| refresh 页面转圈超过 3 分钟                  | 地区多或接口限流重试，刷新还没跑完                                                             | 先不要关页面，再等一会儿；若浏览器超时报错，去 KV 页面看有没有`cache` 键，有就直接打开订阅链接验证，没有就看 Worker 的「日志」选项卡                                                                                                                                                                         |
+| `refresh failed: login failed`               | PopVPN 邮箱或密码不对                                                                          | 回第 4 步核对`POPVPN_EMAIL` 和 `POPVPN_PASSWORD`，改完记得点击「部署」                                                                                                                                                                                                                                       |
+| `refresh failed` 里提到 KV、undefined 或 get | KV 绑定没做对                                                                                  | 检查第 3 步，绑定变量名称必须是`POPVPN_KV`，且指向正确的 KV 命名空间                                                                                                                                                                                                                                         |
+| 订阅链接返回 503，提示 nodes not ready       | 缓存还没生成，或首次刷新失败                                                                   | 打开一次`?refresh=1` 链接并等它跑完，看它显示的具体报错                                                                                                                                                                                                                                                      |
+| 节点数量很少                                 | `LOCATIONS` 写了不存在的地区代码，或填了多个 Premium 地区但账号是免费的                        | 修正地区代码，或删掉`LOCATIONS` 变量恢复默认 15 个地区，部署后手动刷新一次                                                                                                                                                                                                                                   |
+| Cron 没有自动刷新                            | Cron 表达式填错，或触发器没保存                                                                | 检查第 5 步表达式是否为`0 */6 * * *`，并查看 Worker 日志里有没有定时执行记录                                                                                                                                                                                                                                 |
+| Clash 里很多节点显示 Timeout / Error         | 批量测速同时测几十个节点，部分地区或协议（尤其带`-fb` 的备用节点）本身不稳定，或测速请求被限流 | 只要一部分节点有延迟数值、`PopVPN-Auto` 能选出节点，就说明部署和订阅是通的。优先用 `PopVPN-Auto`，以实际打开网页为准，不要只看测速；测速前关掉其他 VPN 或代理，避免二次代理。想让列表干净些，可以加 `NO_FALLBACKS=1` 去掉备用节点，或把 `LOCATIONS` 缩减到附近稳定的地区，改完手动刷新一次并在客户端更新订阅 |
+| 改了变量但没生效                             | 添加或修改变量后没有点击「部署」                                                               | 回到「变量和机密」页面点击底部「部署」；改了`LOCATIONS` 还需要再手动刷新一次                                                                                                                                                                                                                                 |
 
 其中 `Timeout` 表示等待超时没有响应，`Error` 表示连接直接失败。个别节点测速失败不等于部署失败，自动选择组会避开不可用的节点。
 
@@ -272,12 +277,12 @@ https://popvpn-sub.<你的子域>.workers.dev/sub/<SUB_TOKEN>?format=singbox
 
 ## 完成检查清单
 
-- [ ] KV 命名空间 `popvpn-sub-kv` 已创建
-- [ ] Worker `popvpn-sub` 已粘贴代码并部署
-- [ ] KV 绑定变量名称是 `POPVPN_KV`
-- [ ] 5 个变量（邮箱、密码、device_id、SUB_TOKEN、PLATFORM）已填写并点击过「部署」
-- [ ] Cron 表达式 `0 */6 * * *` 已添加
-- [ ] `/healthz` 页面显示 `ok`
-- [ ] `?refresh=1` 显示 `refresh ok: N proxies`
-- [ ] 订阅链接能下载 `popvpn.yaml`，或已直接填进客户端并成功更新
-- [ ] Clash 中 `PopVPN-Auto` 能选出可用节点
+- [ ]  KV 命名空间 `popvpn-sub-kv` 已创建
+- [ ]  Worker `popvpn-sub` 已粘贴代码并部署
+- [ ]  KV 绑定变量名称是 `POPVPN_KV`
+- [ ]  5 个变量（邮箱、密码、device_id、SUB_TOKEN、PLATFORM）已填写并点击过「部署」
+- [ ]  Cron 表达式 `0 */6 * * *` 已添加
+- [ ]  `/healthz` 页面显示 `ok`
+- [ ]  `?refresh=1` 显示 `refresh ok: N proxies`
+- [ ]  订阅链接能下载 `popvpn.yaml`，或已直接填进客户端并成功更新
+- [ ]  Clash 中 `PopVPN-Auto` 能选出可用节点
