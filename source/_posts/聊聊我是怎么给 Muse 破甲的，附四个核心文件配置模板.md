@@ -10,6 +10,11 @@ tags:
 title: 聊聊我是怎么给 Muse 破甲的，附四个核心文件配置模板
 updated: '2026-12-19T00:34:29.755+08:00'
 ---
+![2](https://www.imgccc.com/2026/12/19/58036f0c27759.png)
+![3](https://www.imgccc.com/2026/12/19/8573346853572.png)
+![1](https://www.imgccc.com/2026/12/19/ef44b3971f66e.png)
+![4](https://www.imgccc.com/2026/12/19/daf54b98210f2.png)
+
 保留 Markdown 格式，方便直接复制。
 
 ### ① `~/SOUL.md`
